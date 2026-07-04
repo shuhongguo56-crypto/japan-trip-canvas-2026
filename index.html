@@ -638,6 +638,11 @@
       };
     }
 
+    function canUseApi() {
+      const host = location.hostname;
+      return host === "127.0.0.1" || host === "localhost" || host.includes("trycloudflare.com");
+    }
+
     function addStop() {
       const last = state.routeStops[state.routeStops.length - 1] || {};
       state.routeStops.push({
@@ -946,6 +951,7 @@
     async function loadState() {
       const saved = localStorage.getItem(STORAGE_KEY);
       try {
+        if (!canUseApi()) throw new Error("static");
         state = await loadJson("/api/state");
       } catch (error) {
         state = saved ? JSON.parse(saved) : await loadJson("data/state.json");
@@ -966,6 +972,7 @@
       state.meta.updatedAt = new Date().toISOString();
       state.meta.updatedBy = editor;
       try {
+        if (!canUseApi()) throw new Error("static");
         const response = await fetch("/api/state", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
