@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>日本旅行路线预算图</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <style>
+    :root {
+      --bg: oklch(0.972 0.007 250);
+      --surface: oklch(1 0 0);
+      --soft: oklch(0.948 0.012 248);
+      --ink: oklch(0.21 0.046 255);
+      --muted: oklch(0.48 0.035 255);
+      --line: oklch(0.875 0.018 248);
+      --blue: oklch(0.52 0.19 255);
+      --green: oklch(0.56 0.15 160);
+      --gold: oklch(0.64 0.16 78);
+      --red: oklch(0.54 0.18 25);
+      --radius: 12px;
+      --footer: 76px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, input, textarea { font: inherit; }
+
+    button {
+      min-height: 42px;
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      background: var(--ink);
+      color: #fff;
+    }
+
+    button.secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    button.ghost {
+      min-height: 32px;
+      padding: 5px 8px;
+      background: var(--soft);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      font-size: 12px;
+    }
+
+    input, textarea {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      outline: none;
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 9px;
+    }
+
+    textarea {
+      min-height: 54px;
+      resize: none;
+      overflow: hidden;
+      line-height: 1.4;
+    }
+
+    label {
+      display: block;
+      margin: 0 0 5px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.2;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1120px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding-bottom: calc(var(--footer) + env(safe-area-inset-bottom));
+    }
+
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 14px 14px 12px;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in oklch, var(--bg) 92%, white 8%);
+      backdrop-filter: blur(14px);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.2;
+    }
+
+    .route-text {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    main { padding: 14px; }
+
+    .summary {
+      display: grid;
+      grid-template-columns: 1.18fr .82fr .82fr .58fr;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .summary-main {
+      padding: 15px 14px;
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .summary-main span {
+      display: block;
+      color: color-mix(in oklch, var(--muted) 55%, white 45%);
+      font-size: 12px;
+    }
+
+    .summary-cell span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .summary-main strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 31px;
+      line-height: 1.05;
+    }
+
+    .summary-cell {
+      padding: 15px 14px;
+      border-left: 1px solid var(--line);
+    }
+
+    .summary-cell strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 19px;
+      line-height: 1.15;
+    }
+
+    .layout { margin-top: 14px; }
+
+    .panel {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 14px 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .head-copy {
+      min-width: 0;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.2;
+    }
+
+    .panel-head span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.25;
+    }
+
+    .fixed-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+      gap: 8px;
+      padding: 12px 14px;
+    }
+
+    .fixed-pill {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px;
+      background: var(--surface);
+    }
+
+    .fixed-pill span {
+      display: block;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 11px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .fixed-pill strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 16px;
+    }
+
+    .canvas-shell {
+      overflow-x: auto;
+      overflow-y: hidden;
+      background:
+        radial-gradient(circle at 1px 1px, color-mix(in oklch, var(--line) 72%, transparent) 1px, transparent 0);
+      background-size: 24px 24px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .route-board {
+      position: relative;
+      min-width: calc(var(--stop-count) * 280px + 160px);
+      height: 560px;
+    }
+
+    .route-svg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .route-svg path {
+      fill: none;
+      stroke: url(#routeGradient);
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .stop {
+      position: absolute;
+      z-index: 1;
+      width: 218px;
+      min-height: 178px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: color-mix(in oklch, var(--surface) 90%, var(--soft) 10%);
+      padding: 12px 10px 10px;
+    }
+
+    .stop:focus-within {
+      border-color: color-mix(in oklch, var(--blue) 38%, var(--line) 62%);
+      background: var(--surface);
+    }
+
+    .marker {
+      position: absolute;
+      top: var(--marker-top);
+      left: 50%;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 3px solid var(--surface);
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 0 0 1px var(--line);
+      transform: translateX(-50%);
+    }
+
+    .stop-actions {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+    }
+
+    .stop input,
+    .stop textarea {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      padding: 0;
+    }
+
+    .stop-date {
+      display: grid;
+      grid-template-columns: .72fr 1.28fr;
+      gap: 6px;
+      padding-right: 46px;
+    }
+
+    .stop-date input {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .place-input {
+      margin-top: 6px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .title-input {
+      margin-top: 4px;
+      min-height: 39px;
+      font-size: 13px;
+      font-weight: 650;
+      line-height: 1.35;
+    }
+
+    .detail-input {
+      margin-top: 4px;
+      min-height: 64px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .segment-badge {
+      position: absolute;
+      z-index: 3;
+      width: 128px;
+      border: 1px solid color-mix(in oklch, var(--blue) 24%, var(--line) 76%);
+      border-radius: 999px;
+      background: color-mix(in oklch, var(--surface) 92%, var(--soft) 8%);
+      padding: 6px 8px;
+      box-shadow: 0 4px 10px color-mix(in oklch, var(--ink) 11%, transparent);
+      transform: translate(-50%, -50%);
+      transition: border-color 160ms ease, border-radius 160ms ease, width 160ms ease;
+    }
+
+    .segment-badge input,
+    .segment-badge textarea {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      padding: 0;
+    }
+
+    .segment-label {
+      min-height: 17px;
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .segment-preview {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 2px;
+      color: color-mix(in oklch, var(--green) 78%, var(--ink) 22%);
+      font-size: 11px;
+      font-weight: 850;
+      line-height: 1.15;
+    }
+
+    .segment-money {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .segment-money label {
+      margin: 0 0 2px;
+      font-size: 10px;
+    }
+
+    .segment-money input {
+      height: 28px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--soft);
+      padding: 4px 5px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .segment-note {
+      display: none;
+      margin-top: 6px;
+    }
+
+    .segment-badge:focus-within {
+      width: 176px;
+      border-radius: 12px;
+      border-color: color-mix(in oklch, var(--blue) 55%, var(--line) 45%);
+      background: var(--surface);
+    }
+
+    .segment-badge:focus-within .segment-money {
+      display: grid;
+    }
+
+    .segment-badge:focus-within .segment-preview {
+      display: none;
+    }
+
+    .segment-badge:focus-within .segment-note {
+      display: block;
+    }
+
+    .segment-note textarea {
+      min-height: 34px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    details.coords {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    details.coords summary {
+      cursor: pointer;
+      min-height: 28px;
+      list-style: none;
+    }
+
+    details.coords summary::-webkit-details-marker { display: none; }
+
+    .coord-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .coord-grid input {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 7px;
+      font-size: 11px;
+    }
+
+    .map-panel {
+      margin-top: 14px;
+    }
+
+    #map {
+      width: 100%;
+      height: 360px;
+      background: var(--soft);
+    }
+
+    .map-note {
+      padding: 10px 12px 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+      border-top: 1px solid var(--line);
+    }
+
+    .footer {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 9px;
+      width: min(1120px, 100vw);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--line);
+      background: color-mix(in oklch, var(--bg) 92%, white 8%);
+      backdrop-filter: blur(14px);
+      transform: translateX(-50%);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--footer) + 10px + env(safe-area-inset-bottom));
+      z-index: 40;
+      max-width: calc(100vw - 30px);
+      padding: 10px 13px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 13px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(14px);
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .leaflet-container { font-family: inherit; }
+
+    @media (max-width: 920px) {
+      .app { max-width: 430px; }
+      main { padding: 12px; }
+      .summary { grid-template-columns: 1fr 1fr; }
+      .summary-main { grid-column: 1 / -1; }
+      .summary-cell {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+      .summary-cell:nth-child(3) { border-left: 1px solid var(--line); }
+      .summary-cell:last-child { grid-column: 1 / -1; }
+      .route-board {
+        min-width: calc(var(--stop-count) * 260px + 120px);
+        height: 540px;
+      }
+      .segment-badge { width: 118px; }
+      .segment-badge:focus-within { width: 168px; }
+      #map { height: 300px; }
+      .footer { width: min(430px, 100vw); }
+    }
+
+    @media (max-width: 360px) {
+      .summary-cell strong { font-size: 17px; }
+      .stop { width: 206px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .toast { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <h1 id="title">日本旅行路线预算图</h1>
+      <div class="route-text" id="route">加载中...</div>
+    </header>
+
+    <main id="view"></main>
+
+    <div class="footer">
+      <button class="secondary" id="share" type="button">分享链接</button>
+      <button id="save" type="button">保存修改</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script>
+    let state = null;
+    let dirty = false;
+    let saving = false;
+    let routeMap = null;
+
+    const STORAGE_KEY = "japan-trip-canvas-state-v1";
+    const $ = (id) => document.getElementById(id);
+    const money = (value) => "CNY " + Number(value || 0).toLocaleString("zh-CN");
+    const yuan = (value) => Number(value || 0).toLocaleString("zh-CN");
+    const clean = (value) => String(value ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    const sum = (items, key) => items.reduce((total, item) => total + Number(item[key] || 0), 0);
+
+    function get(path) {
+      return path.split(".").reduce((target, key) => target?.[key], state);
+    }
+
+    function set(path, value) {
+      const parts = path.split(".");
+      let target = state;
+      for (let i = 0; i < parts.length - 1; i++) target = target[parts[i]];
+      const key = parts[parts.length - 1];
+      target[key] = typeof target[key] === "number" ? Number(value || 0) : value;
+      dirty = true;
+      render();
+    }
+
+    function field(path, type = "text", className = "") {
+      const value = get(path);
+      if (type === "textarea") {
+        return `<textarea class="${className}" data-path="${path}">${clean(value)}</textarea>`;
+      }
+      return `<input class="${className}" data-path="${path}" type="${type}" value="${clean(value)}" />`;
+    }
+
+    function bindInputs() {
+      document.querySelectorAll("[data-path]").forEach((el) => {
+        el.addEventListener("change", () => set(el.dataset.path, el.value));
+      });
+      document.querySelectorAll("[data-action]").forEach((el) => {
+        el.addEventListener("click", () => runAction(el.dataset.action, Number(el.dataset.index)));
+      });
+    }
+
+    function runAction(action, index) {
+      if (action === "add-stop") addStop();
+      if (action === "delete-stop") deleteStop(index);
+    }
+
+    function canvasMetrics() {
+      const compact = window.matchMedia("(max-width: 920px)").matches;
+      const narrow = window.matchMedia("(max-width: 360px)").matches;
+      const spacing = compact ? 260 : 280;
+      const lineY = compact ? 266 : 272;
+      return {
+        spacing,
+        lineY,
+        start: compact ? 126 : 132,
+        cardWidth: narrow ? 206 : 218,
+        upperTop: 42,
+        lowerTop: lineY + 58
+      };
+    }
+
+    function addStop() {
+      const last = state.routeStops[state.routeStops.length - 1] || {};
+      state.routeStops.push({
+        code: "NEW",
+        place: "新节点",
+        date: "日期",
+        title: "新增行程节点",
+        detail: "补充路程信息",
+        budget: 0,
+        lat: Number(last.lat || 35),
+        lng: Number(last.lng || 139)
+      });
+      state.routeSegments.push({
+        label: "新增路段",
+        transportBudget: 0,
+        mealBudget: 300,
+        note: "补充交通和餐饮预算"
+      });
+      dirty = true;
+      render();
+      toast("已新增节点");
+    }
+
+    function deleteStop(index) {
+      if (state.routeStops.length <= 1) {
+        toast("至少保留一个节点");
+        return;
+      }
+      state.routeStops.splice(index, 1);
+      if (index === 0) {
+        state.routeSegments.splice(0, 1);
+      } else {
+        state.routeSegments.splice(index - 1, 1);
+      }
+      dirty = true;
+      render();
+      toast("已删除节点");
+    }
+
+    function ensureSegments() {
+      state.routeSegments ||= [];
+      const target = Math.max(0, (state.routeStops || []).length - 1);
+      while (state.routeSegments.length < target) {
+        state.routeSegments.push({
+          label: "新增路段",
+          transportBudget: 0,
+          mealBudget: 300,
+          note: "补充交通和餐饮预算"
+        });
+      }
+      if (state.routeSegments.length > target) {
+        state.routeSegments.length = target;
+      }
+    }
+
+    function totals() {
+      const fixed = sum(state.fixedCosts || [], "amount");
+      const segment = (state.routeSegments || []).reduce((total, item) => {
+        return total + Number(item.transportBudget || 0) + Number(item.mealBudget || 0);
+      }, 0);
+      return { fixed, segment, grand: fixed + segment };
+    }
+
+    function renderHeader() {
+      $("title").textContent = state.meta?.tripName || "日本旅行路线预算图";
+      $("route").textContent = state.meta?.route || "";
+    }
+
+    function fixedPills() {
+      return (state.fixedCosts || []).map((item) => `
+        <div class="fixed-pill">
+          <span>${clean(item.item)}</span>
+          <strong>${money(item.amount)}</strong>
+        </div>
+      `).join("");
+    }
+
+    function stopCards() {
+      const metrics = canvasMetrics();
+      return (state.routeStops || []).map((stop, index) => {
+        const x = metrics.start + index * metrics.spacing;
+        const top = index % 2 === 0 ? metrics.upperTop : metrics.lowerTop;
+        const left = x - metrics.cardWidth / 2;
+        const markerTop = metrics.lineY - top - 22;
+        return `
+        <article class="stop" style="left:${left}px;top:${top}px;--marker-top:${markerTop}px">
+          <div class="marker">${clean(stop.code)}</div>
+          <button class="ghost stop-actions" data-action="delete-stop" data-index="${index}" type="button">删除</button>
+          <div class="stop-date">
+            ${field(`routeStops.${index}.code`)}
+            ${field(`routeStops.${index}.date`)}
+          </div>
+          ${field(`routeStops.${index}.place`, "text", "place-input")}
+          ${field(`routeStops.${index}.title`, "textarea", "title-input")}
+          ${field(`routeStops.${index}.detail`, "textarea", "detail-input")}
+          <details class="coords">
+            <summary>地图位置</summary>
+            <div class="coord-grid">
+              <div><label>纬度</label>${field(`routeStops.${index}.lat`, "number")}</div>
+              <div><label>经度</label>${field(`routeStops.${index}.lng`, "number")}</div>
+            </div>
+          </details>
+        </article>
+      `}).join("");
+    }
+
+    function segmentBadges() {
+      const metrics = canvasMetrics();
+      return (state.routeSegments || []).map((segment, index) => {
+        const left = metrics.start + (index + 0.5) * metrics.spacing;
+        const top = metrics.lineY - 42;
+        return `
+        <div class="segment-badge" data-segment-index="${index}" style="left:${left}px;top:${top}px">
+          ${field(`routeSegments.${index}.label`, "text", "segment-label")}
+          <div class="segment-preview">
+            <span>交 ${yuan(segment.transportBudget)}</span>
+            <span>餐 ${yuan(segment.mealBudget)}</span>
+          </div>
+          <div class="segment-money">
+            <div>
+              <label>交通</label>
+              ${field(`routeSegments.${index}.transportBudget`, "number")}
+            </div>
+            <div>
+              <label>餐饮</label>
+              ${field(`routeSegments.${index}.mealBudget`, "number")}
+            </div>
+          </div>
+          <div class="segment-note">${field(`routeSegments.${index}.note`, "textarea")}</div>
+        </div>
+      `}).join("");
+    }
+
+    function drawRouteLine() {
+      const board = document.querySelector(".route-board");
+      const svg = document.querySelector(".route-svg");
+      const path = document.querySelector("#route-path");
+      if (!board || !svg || !path) return;
+      const markers = Array.from(board.querySelectorAll(".marker"));
+      const boardRect = board.getBoundingClientRect();
+      const points = markers.map((marker) => {
+        const rect = marker.getBoundingClientRect();
+        return {
+          x: rect.left + rect.width / 2 - boardRect.left,
+          y: rect.top + rect.height / 2 - boardRect.top
+        };
+      });
+      svg.setAttribute("viewBox", `0 0 ${board.scrollWidth} ${board.offsetHeight}`);
+      if (!points.length) {
+        path.setAttribute("d", "");
+        return;
+      }
+      let d = `M ${points[0].x} ${points[0].y}`;
+      for (let i = 1; i < points.length; i++) {
+        d += ` L ${points[i].x} ${points[i].y}`;
+      }
+      path.setAttribute("d", d);
+    }
+
+    function renderMap() {
+      const mapEl = $("map");
+      if (!mapEl || !window.L) return;
+      const points = (state.routeStops || [])
+        .map((stop) => ({ ...stop, lat: Number(stop.lat), lng: Number(stop.lng) }))
+        .filter((stop) => Number.isFinite(stop.lat) && Number.isFinite(stop.lng));
+
+      if (routeMap) {
+        routeMap.remove();
+        routeMap = null;
+      }
+
+      routeMap = L.map("map", {
+        zoomControl: false,
+        attributionControl: true,
+        scrollWheelZoom: false
+      });
+
+      L.tileLayer("tiles/{z}/{x}/{y}.png", {
+        minZoom: 3,
+        maxZoom: 5,
+        attribution: "&copy; OpenStreetMap &copy; CARTO"
+      }).addTo(routeMap);
+
+      if (!points.length) {
+        routeMap.setView([30.5, 124.5], 4);
+        return;
+      }
+
+      const latLngs = points.map((p) => [p.lat, p.lng]);
+      L.polyline(latLngs, {
+        color: "#2563eb",
+        weight: 3,
+        opacity: 0.82
+      }).addTo(routeMap);
+
+      points.forEach((point, index) => {
+        L.circleMarker([point.lat, point.lng], {
+          radius: index === 0 || index === points.length - 1 ? 7 : 6,
+          color: "#ffffff",
+          weight: 2,
+          fillColor: index < 3 ? "#2563eb" : index < 8 ? "#0f9f6e" : "#d97706",
+          fillOpacity: 0.95
+        })
+          .addTo(routeMap)
+          .bindPopup(`<strong>${clean(point.place)}</strong><br>${clean(point.date)}<br>${clean(point.title)}`);
+      });
+
+      routeMap.fitBounds(latLngs, { padding: [24, 24] });
+    }
+
+    function render() {
+      if (!state) return;
+      ensureSegments();
+      const total = totals();
+      renderHeader();
+      $("view").innerHTML = `
+        <section class="summary">
+          <div class="summary-main">
+            <span>总预算合计</span>
+            <strong>${money(total.grand)}</strong>
+          </div>
+          <div class="summary-cell">
+            <span>固定已定</span>
+            <strong>${money(total.fixed)}</strong>
+          </div>
+          <div class="summary-cell">
+            <span>交通+餐饮</span>
+            <strong>${money(total.segment)}</strong>
+          </div>
+          <div class="summary-cell">
+            <span>路线节点</span>
+            <strong>${(state.routeStops || []).length}站</strong>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-top:14px">
+          <div class="panel-head">
+            <div class="head-copy">
+              <h2>固定费用</h2>
+              <span>已出票 / 已购买</span>
+            </div>
+          </div>
+          <div class="fixed-grid">${fixedPills()}</div>
+        </section>
+
+        <div class="layout">
+          <section class="panel">
+            <div class="panel-head">
+              <div class="head-copy">
+                <h2>横向无限画布</h2>
+                <span>左右滑动, 一条线穿过全部节点</span>
+              </div>
+              <button class="ghost" data-action="add-stop" type="button">新增节点</button>
+            </div>
+            <div class="canvas-shell">
+              <div class="route-board" style="--stop-count:${Math.max(1, (state.routeStops || []).length)}">
+                <svg class="route-svg" aria-hidden="true" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="routeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#2563eb"></stop>
+                      <stop offset="55%" stop-color="#0f9f6e"></stop>
+                      <stop offset="100%" stop-color="#d97706"></stop>
+                    </linearGradient>
+                  </defs>
+                  <path id="route-path"></path>
+                </svg>
+                ${stopCards()}
+                ${segmentBadges()}
+              </div>
+            </div>
+          </section>
+
+          <section class="panel map-panel">
+            <div class="panel-head">
+              <div class="head-copy">
+                <h2>相对位置地图</h2>
+                <span>真实经纬度</span>
+              </div>
+            </div>
+            <div id="map"></div>
+            <div class="map-note">${clean(state.notes?.mapRule || "地图点位由节点经纬度生成。")}</div>
+          </section>
+        </div>
+      `;
+      bindInputs();
+      setTimeout(() => {
+        drawRouteLine();
+        renderMap();
+      }, 0);
+    }
+
+    function toast(text) {
+      const el = $("toast");
+      el.textContent = text;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    async function loadJson(url) {
+      const response = await fetch(url, { cache: "no-store" });
+      if (!response.ok) throw new Error("加载失败");
+      const data = await response.json();
+      return data.ok ? data.state : data;
+    }
+
+    async function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      try {
+        state = await loadJson("/api/state");
+      } catch (error) {
+        state = saved ? JSON.parse(saved) : await loadJson("data/state.json");
+      }
+      state.fixedCosts ||= [];
+      state.routeStops ||= [];
+      ensureSegments();
+      dirty = false;
+      render();
+    }
+
+    async function saveState() {
+      if (!state || saving) return;
+      saving = true;
+      const editor = localStorage.getItem("trip-editor") || "手机用户";
+      localStorage.setItem("trip-editor", editor);
+      state.meta ||= {};
+      state.meta.updatedAt = new Date().toISOString();
+      state.meta.updatedBy = editor;
+      try {
+        const response = await fetch("/api/state", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ state, editor })
+        });
+        if (!response.ok) throw new Error("静态保存");
+        const data = await response.json();
+        if (!data.ok) throw new Error(data.error || "保存失败");
+        state = data.state;
+        toast("已保存");
+      } catch (error) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        toast("已保存到本机");
+      } finally {
+        saving = false;
+        dirty = false;
+        render();
+      }
+    }
+
+    async function shareLink() {
+      const url = location.href;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "日本旅行路线预算图", text: "可编辑横向画布、预算和地图", url });
+          return;
+        } catch (error) {}
+      }
+      await navigator.clipboard.writeText(url);
+      toast("链接已复制");
+    }
+
+    $("save").addEventListener("click", () => saveState().catch((error) => toast(error.message)));
+    $("share").addEventListener("click", () => shareLink().catch((error) => toast(error.message)));
+    window.addEventListener("resize", () => requestAnimationFrame(drawRouteLine));
+    window.addEventListener("beforeunload", (event) => {
+      if (!dirty) return;
+      event.preventDefault();
+      event.returnValue = "";
+    });
+
+    loadState().catch((error) => {
+      $("route").textContent = "加载失败";
+      $("view").innerHTML = `<section class="panel"><div class="panel-head"><h2>加载失败</h2></div><div class="map-note">${clean(error.message)}</div></section>`;
+    });
+  </script>
+</body>
+</html>

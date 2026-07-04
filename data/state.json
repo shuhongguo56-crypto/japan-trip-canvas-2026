@@ -1,0 +1,220 @@
+{
+  "meta": {
+    "tripName": "日本旅行路线预算图",
+    "version": "微信横向地图版 2026-07-03",
+    "route": "深圳 -> 东京 -> 大阪 -> 香港 -> 蛇口/深圳",
+    "traveler": "1人",
+    "updatedAt": "2026-07-04T05:46:48.837Z",
+    "updatedBy": "Codex横向地图版"
+  },
+  "fixedCosts": [
+    {
+      "item": "NH966 深圳 -> 东京羽田",
+      "amount": 2240,
+      "note": "7/7 17:00 -> 22:20 已出票"
+    },
+    {
+      "item": "HB341 大阪关西 -> 香港",
+      "amount": 2323,
+      "note": "7/13 14:00 -> 17:15 已出票"
+    },
+    {
+      "item": "三井花园酒店银座筑地 3晚",
+      "amount": 2400,
+      "note": "7/7-7/10 已订"
+    },
+    {
+      "item": "teamLab",
+      "amount": 108,
+      "note": "已购买"
+    },
+    {
+      "item": "涩谷夜景",
+      "amount": 200,
+      "note": "已购买"
+    },
+    {
+      "item": "USJ门票",
+      "amount": 320,
+      "note": "已购买"
+    }
+  ],
+  "routeStops": [
+    {
+      "code": "SZX",
+      "place": "深圳宝安",
+      "date": "7/7 周二",
+      "title": "NH966 出发",
+      "detail": "深圳宝安17:00起飞, 直飞东京羽田T2",
+      "budget": 2240,
+      "lat": 22.6393,
+      "lng": 113.8107
+    },
+    {
+      "code": "HND",
+      "place": "东京羽田",
+      "date": "7/7 周二",
+      "title": "22:20抵达东京",
+      "detail": "入境取行李后直接去银座筑地酒店, 深夜不折腾换乘",
+      "budget": 450,
+      "lat": 35.5494,
+      "lng": 139.7798
+    },
+    {
+      "code": "GIN",
+      "place": "银座筑地",
+      "date": "7/7-7/10",
+      "title": "三井花园酒店为基地",
+      "detail": "东京三晚已订, 浅草、涩谷、teamLab都从这里展开",
+      "budget": 2400,
+      "lat": 35.6672,
+      "lng": 139.7711
+    },
+    {
+      "code": "ASA",
+      "place": "浅草/涩谷",
+      "date": "7/8 周三",
+      "title": "和服写真 + 涩谷夜景",
+      "detail": "上午浅草和服写真, 晚上涩谷夜景; 夜景票已购",
+      "budget": 1700,
+      "lat": 35.7148,
+      "lng": 139.7967
+    },
+    {
+      "code": "TLB",
+      "place": "teamLab",
+      "date": "7/9 周四",
+      "title": "teamLab + 银座轻逛",
+      "detail": "teamLab票已购108元, 当天预算主要是餐饮和交通",
+      "budget": 608,
+      "lat": 35.6603,
+      "lng": 139.7292
+    },
+    {
+      "code": "SKO",
+      "place": "东京站/新大阪",
+      "date": "7/10 周五",
+      "title": "新干线转场大阪",
+      "detail": "酒店到东京站, 新干线到新大阪, 到难波/心斋桥入住",
+      "budget": 2500,
+      "lat": 34.7335,
+      "lng": 135.5
+    },
+    {
+      "code": "USJ",
+      "place": "大阪USJ",
+      "date": "7/11 周六",
+      "title": "USJ主体验日",
+      "detail": "USJ门票已购320元, 当天预算主要是餐饮交通和园内消费",
+      "budget": 1220,
+      "lat": 34.6654,
+      "lng": 135.4323
+    },
+    {
+      "code": "NMB",
+      "place": "心斋桥/道顿堀",
+      "date": "7/12 周日",
+      "title": "大阪自由日",
+      "detail": "心斋桥、道顿堀收尾, 自由消费只记录金额",
+      "budget": 1800,
+      "lat": 34.6687,
+      "lng": 135.5013
+    },
+    {
+      "code": "KIX",
+      "place": "大阪关西机场",
+      "date": "7/13 周一",
+      "title": "HB341返程起飞",
+      "detail": "大阪关西14:00起飞, 前往香港T1",
+      "budget": 2323,
+      "lat": 34.4347,
+      "lng": 135.2441
+    },
+    {
+      "code": "HKG",
+      "place": "香港机场",
+      "date": "7/13 周一",
+      "title": "17:15抵达香港",
+      "detail": "不进香港市区, 机场内转船去蛇口",
+      "budget": 300,
+      "lat": 22.308,
+      "lng": 113.9185
+    },
+    {
+      "code": "SHK",
+      "place": "蛇口码头",
+      "date": "7/13 周一",
+      "title": "19:00船回深圳",
+      "detail": "香港机场码头 -> 蛇口码头, 返程闭环",
+      "budget": 50,
+      "lat": 22.4767,
+      "lng": 113.9129
+    }
+  ],
+  "routeSegments": [
+    {
+      "label": "7/7 去程飞行",
+      "transportBudget": 0,
+      "mealBudget": 300,
+      "note": "NH966机票已在固定费用里"
+    },
+    {
+      "label": "7/7 羽田到酒店",
+      "transportBudget": 450,
+      "mealBudget": 0,
+      "note": "深夜落地建议打车"
+    },
+    {
+      "label": "7/8 东京市内",
+      "transportBudget": 100,
+      "mealBudget": 300,
+      "note": "浅草、涩谷市内交通和当天餐饮"
+    },
+    {
+      "label": "7/9 东京市内",
+      "transportBudget": 100,
+      "mealBudget": 300,
+      "note": "teamLab、银座一带交通和餐饮"
+    },
+    {
+      "label": "7/10 东京到大阪",
+      "transportBudget": 800,
+      "mealBudget": 300,
+      "note": "新干线和到大阪后的交通餐饮"
+    },
+    {
+      "label": "7/11 USJ往返",
+      "transportBudget": 100,
+      "mealBudget": 300,
+      "note": "大阪市内往返USJ和当天餐饮"
+    },
+    {
+      "label": "7/12 大阪自由日",
+      "transportBudget": 100,
+      "mealBudget": 300,
+      "note": "心斋桥、道顿堀交通和餐饮"
+    },
+    {
+      "label": "7/13 去关西机场",
+      "transportBudget": 150,
+      "mealBudget": 300,
+      "note": "大阪市区到关西机场"
+    },
+    {
+      "label": "7/13 返程飞行",
+      "transportBudget": 0,
+      "mealBudget": 0,
+      "note": "HB341机票已在固定费用里"
+    },
+    {
+      "label": "7/13 香港转船",
+      "transportBudget": 299,
+      "mealBudget": 0,
+      "note": "香港机场码头到蛇口码头"
+    }
+  ],
+  "notes": {
+    "rule": "节点只放地点和行程; 交通与餐饮预算写在线段连接处。",
+    "mapRule": "地图使用真实经纬度标点; 若更换目的地, 同步修改经纬度即可。"
+  }
+}
